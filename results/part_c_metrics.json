@@ -1,0 +1,176 @@
+{
+  "with_retrieval": {
+    "loss": 0.5450259628496171,
+    "perplexity": 1.7246531587057736,
+    "token_accuracy": 0.925564938382845
+  },
+  "no_retrieval": {
+    "loss": 0.5842005049269792,
+    "perplexity": 1.7935564727101847,
+    "token_accuracy": 0.9210761986912879
+  },
+  "test_reviews": 5400,
+  "training_history": {
+    "with_retrieval": [
+      {
+        "epoch": 1,
+        "train": {
+          "loss": 4.033752657538103,
+          "perplexity": 56.4724358212319,
+          "token_accuracy": 0.4814180211668519
+        },
+        "validation": {
+          "loss": 2.6707318429874904,
+          "perplexity": 14.4505408509213,
+          "token_accuracy": 0.5894224843736244
+        }
+      },
+      {
+        "epoch": 2,
+        "train": {
+          "loss": 2.4627425307592103,
+          "perplexity": 11.736956404652005,
+          "token_accuracy": 0.6273033770096548
+        },
+        "validation": {
+          "loss": 2.1609732076887753,
+          "perplexity": 8.679580583996742,
+          "token_accuracy": 0.6838960295800687
+        }
+      },
+      {
+        "epoch": 3,
+        "train": {
+          "loss": 1.9313155667972215,
+          "perplexity": 6.8985798170123145,
+          "token_accuracy": 0.7162696752616985
+        },
+        "validation": {
+          "loss": 1.6376384287844326,
+          "perplexity": 5.1430095762319885,
+          "token_accuracy": 0.7654503037239193
+        }
+      },
+      {
+        "epoch": 4,
+        "train": {
+          "loss": 1.488129733172372,
+          "perplexity": 4.428804721861587,
+          "token_accuracy": 0.7816073939035413
+        },
+        "validation": {
+          "loss": 1.2401666034071082,
+          "perplexity": 3.4561892297004224,
+          "token_accuracy": 0.8234659741174399
+        }
+      },
+      {
+        "epoch": 5,
+        "train": {
+          "loss": 1.0986095063817782,
+          "perplexity": 2.9999916531526174,
+          "token_accuracy": 0.839854535341525
+        },
+        "validation": {
+          "loss": 0.8109118165294987,
+          "perplexity": 2.2499586010854973,
+          "token_accuracy": 0.8883924641253631
+        }
+      },
+      {
+        "epoch": 6,
+        "train": {
+          "loss": 0.7520973139024834,
+          "perplexity": 2.121444689486938,
+          "token_accuracy": 0.8922189841749442
+        },
+        "validation": {
+          "loss": 0.5549261216853132,
+          "perplexity": 1.741812297863481,
+          "token_accuracy": 0.9248448366933709
+        }
+      }
+    ],
+    "no_retrieval": [
+      {
+        "epoch": 1,
+        "train": {
+          "loss": 3.9916917648006445,
+          "perplexity": 54.14641492048281,
+          "token_accuracy": 0.4987113933567525
+        },
+        "validation": {
+          "loss": 2.5960637034140106,
+          "perplexity": 13.410844938692753,
+          "token_accuracy": 0.6068150805528656
+        }
+      },
+      {
+        "epoch": 2,
+        "train": {
+          "loss": 2.4238453976360157,
+          "perplexity": 11.289187369113634,
+          "token_accuracy": 0.6337045761739165
+        },
+        "validation": {
+          "loss": 2.1443666250769056,
+          "perplexity": 8.536632635599505,
+          "token_accuracy": 0.6847158640725416
+        }
+      },
+      {
+        "epoch": 3,
+        "train": {
+          "loss": 1.9271921528367084,
+          "perplexity": 6.870192682860872,
+          "token_accuracy": 0.7166550199094734
+        },
+        "validation": {
+          "loss": 1.6426701220766646,
+          "perplexity": 5.168952837549777,
+          "token_accuracy": 0.7655988643366494
+        }
+      },
+      {
+        "epoch": 4,
+        "train": {
+          "loss": 1.52643559371887,
+          "perplexity": 4.601745065951882,
+          "token_accuracy": 0.7755385103070855
+        },
+        "validation": {
+          "loss": 1.2748789671581862,
+          "perplexity": 3.578268295910961,
+          "token_accuracy": 0.8182388414473105
+        }
+      },
+      {
+        "epoch": 5,
+        "train": {
+          "loss": 1.1578159689365506,
+          "perplexity": 3.1829739651927555,
+          "token_accuracy": 0.8303658652990663
+        },
+        "validation": {
+          "loss": 0.8509107959799541,
+          "perplexity": 2.341778763594149,
+          "token_accuracy": 0.8837705783959856
+        }
+      },
+      {
+        "epoch": 6,
+        "train": {
+          "loss": 0.8400508819370426,
+          "perplexity": 2.3164848410183265,
+          "token_accuracy": 0.8778810993753174
+        },
+        "validation": {
+          "loss": 0.5985108484628925,
+          "perplexity": 1.819407408715714,
+          "token_accuracy": 0.9190564750418171
+        }
+      }
+    ]
+  },
+  "reference_type": "template-based from review text"
+}
