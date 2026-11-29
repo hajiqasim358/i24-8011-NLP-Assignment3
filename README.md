@@ -10,4 +10,6 @@ Preprocessing saves `results/part_a_review_subset.csv`. Part A saves the encoder
 
 ## Report
 
-eport.pdf contains the four-page report with the assignment metrics, plots, limitations, and tuning/model-selection log. eport.tex is the editable source used to create the PDF.
+
+Report.pdf contains the four-page report with the assignment metrics, plots, limitations, and tuning/model-selection log. 
+Report.tex is the editable source used to create the PDF.
