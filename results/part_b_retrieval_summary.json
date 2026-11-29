@@ -1,0 +1,54 @@
+{
+  "top_k": 5,
+  "evaluation_queries": 300,
+  "queries_per_sentiment": 100,
+  "k_sweep": [
+    {
+      "k": 1,
+      "cosine_similarity": 0.9874782514572144,
+      "sentiment_agreement": 0.47,
+      "category_count": 1.0
+    },
+    {
+      "k": 3,
+      "cosine_similarity": 0.9866458367639118,
+      "sentiment_agreement": 0.4888888888888889,
+      "category_count": 2.09
+    },
+    {
+      "k": 5,
+      "cosine_similarity": 0.9861621707479158,
+      "sentiment_agreement": 0.484,
+      "category_count": 2.57
+    },
+    {
+      "k": 10,
+      "cosine_similarity": 0.9853047285576662,
+      "sentiment_agreement": 0.46766666666666673,
+      "category_count": 2.8766666666666665
+    }
+  ],
+  "cosine_euclidean_comparison": [
+    {
+      "k": 1,
+      "top_k_overlap": 1.0,
+      "cosine_sentiment_agreement": 0.47
+    },
+    {
+      "k": 3,
+      "top_k_overlap": 1.0,
+      "cosine_sentiment_agreement": 0.4888888888888889
+    },
+    {
+      "k": 5,
+      "top_k_overlap": 1.0,
+      "cosine_sentiment_agreement": 0.484
+    },
+    {
+      "k": 10,
+      "top_k_overlap": 1.0,
+      "cosine_sentiment_agreement": 0.46766666666666673
+    }
+  ],
+  "normalization_note": "The encoder normalizes every vector. For unit vectors, squared Euclidean distance is 2 - 2 times cosine similarity, so both metrics return the same ranking."
+}
