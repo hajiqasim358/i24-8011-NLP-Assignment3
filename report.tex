@@ -1,0 +1,159 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.68in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\metric}[1]{\textbf{#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries DS 5007: Natural Language Processing}\\[3pt]
+{\Large Assignment 3 Report}\\[5pt]
+Student ID: i24-8011 \quad | \quad November 2026
+\end{center}
+\vspace{-3pt}\hrule\vspace{7pt}
+
+\textbf{Summary.} This project builds an encoder-only Transformer for review classification, a cosine-similarity retrieval module, and a causal Transformer decoder for short explanations. The models are implemented in PyTorch without pretrained models or built-in Transformer layers. The retrieval ablation gives a small improvement on the template-based language-model objective, while retrieval quality and sentiment classification remain important limitations.
+
+\section{Data and preprocessing}
+The supplied Amazon Reviews archive was sampled with a fixed random seed. The subset contains 36,000 reviews from three product categories, with 12,000 reviews per category. Reviews without text or a rating from 1 to 5 were skipped. Ratings 1-2 map to Negative, 3 to Neutral, and 4-5 to Positive. Review detail is a second text-derived label: a review longer than 30 whitespace-separated words is Detailed; otherwise it is Short.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Category & Reviews & Share \\
+\midrule
+Beauty & 12,000 & 33.3\% \\
+Cell Phones & 12,000 & 33.3\% \\
+Sports & 12,000 & 33.3\% \\
+\midrule
+Total & 36,000 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A stratified 70/15/15 split produced 25,200 training, 5,400 validation, and 5,400 test reviews. Text is lowercased and tokenized into words, numbers, and punctuation. The vocabulary is built from training reviews only, capped at 25,000 entries, and includes padding and unknown tokens. Sequences are truncated or padded to 128 tokens. The sentiment distribution is imbalanced (3,637 Negative, 3,582 Neutral, and 28,781 Positive), so sentiment loss is class-weighted.
+
+\section{Part A: Encoder Model for Understanding}
+The encoder uses token and position embeddings, two Transformer encoder blocks, four attention heads, a hidden size of 128, a feed-forward size of 256, and dropout of 0.1. Mean pooling over non-padding tokens forms a normalized review vector. Separate heads predict sentiment and review detail. The objective is the sum of the class-weighted sentiment cross-entropy and detail cross-entropy. AdamW uses a learning rate of $3\times10^{-4}$ and batch size 128. The checkpoint with the best average validation macro-F1 is retained; it was epoch 5.
+
+\newpage
+\section{Part A results}
+On the held-out test set, sentiment accuracy was \metric{67.6\%} with macro-F1 \metric{0.489}. Detail accuracy was \metric{98.5\%} with macro-F1 \metric{0.980}. The detail task is much stronger than sentiment classification. The sentiment macro-F1 is the more informative score under the positive-heavy label distribution and shows that the encoder still struggles to separate the three sentiment classes.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Task & Accuracy & Macro-F1 \\
+\midrule
+Sentiment (3 classes) & 0.676 & 0.489 \\
+Review detail (2 classes) & 0.985 & 0.980 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth,height=1.35in,keepaspectratio]{results/part_a_learning_curves.png}\hfill
+\includegraphics[width=0.49\textwidth,height=1.35in,keepaspectratio]{results/part_a_test_metrics.png}
+\caption{Part A training history and held-out task and class scores.}
+\end{figure}
+\vspace{-6pt}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth,height=2.05in,keepaspectratio]{results/part_a_confusion_matrices.png}
+\caption{Confusion matrices for the two prediction tasks.}
+\end{figure}
+
+The encoder's normalized training vectors are saved and reused by Part B. This keeps retrieval tied to the representation learned for the assignment tasks and avoids fitting a separate text embedding model.
+
+\newpage
+\section*{Part B: Retrieval Module}
+The retrieval index stores one normalized encoder vector per training review. A held-out review is encoded with the same model and compared with the training vectors by cosine similarity. The notebook displays five nearest examples for inspection and evaluates a balanced sample of 300 held-out reviews (100 from each sentiment class) across $k\in\{1,3,5,10\}$.
+
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$k$ & Mean cosine similarity & Sentiment agreement & Mean categories represented \\
+\midrule
+1 & 0.987 & 0.470 & 1.00 \\
+3 & 0.987 & 0.489 & 2.09 \\
+5 & 0.986 & 0.484 & 2.57 \\
+10 & 0.985 & 0.468 & 2.88 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth,height=1.70in,keepaspectratio]{results/part_b_top_k_comparison.png}
+\caption{Retrieval diagnostics across the tested values of $k$.}
+\end{figure}
+\vspace{-6pt}
+
+The displayed reviews show that high similarity does not guarantee topical relevance: some neighbors come from another product category or have a different rating. Sentiment agreement is only a label check, not a human assessment of whether the retrieved text discusses the same product or aspect. Raising $k$ adds category variety but also lengthens the decoder prompt; $k=5$ was retained as a practical context size, not as a demonstrated optimum.
+
+Because both query and training vectors are unit-normalized, Euclidean distance gives the same ranking as cosine similarity: squared distance is $2-2\,\text{cosine}$. The tested top-$k$ overlap is 100\% at every value of $k$. In Part C, retrieved reviews act as a small retrieval-augmented generation (RAG) context. The off-topic examples are a direct limitation: irrelevant context can mislead the explanation model. Better embedding training, broader data coverage, and human relevance checks are likely improvements.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.58\textwidth,height=1.48in,keepaspectratio]{results/part_b_similarity_comparison.png}
+\caption{Cosine and Euclidean top-$k$ overlap.}
+\end{figure}
+
+\newpage
+\section{Part C: Decoder Model for Explanation Generation}
+A from-scratch causal Transformer decoder receives the review, the encoder's predicted sentiment and detail, and retrieved training examples. A triangular attention mask prevents access to future tokens. The decoder predicts the next token autoregressively and is trained with cross-entropy on the explanation tokens. The no-retrieval baseline uses the same decoder and targets but omits retrieved examples.
+
+The dataset has no human-written explanations. Training targets are two-sentence templates that include the encoder prediction and quote the review's first sentence. Therefore, perplexity and token accuracy measure agreement with these templates, not the quality of human-written explanations.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Test system & Perplexity (lower is better) & Token accuracy \\
+\midrule
+With retrieval & 1.725 & 0.926 \\
+Without retrieval & 1.794 & 0.921 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth,height=1.45in,keepaspectratio]{results/part_c_learning_curves.png}\hfill
+\includegraphics[width=0.49\textwidth,height=1.45in,keepaspectratio]{results/part_c_test_comparison.png}
+\caption{Decoder validation perplexity during training and held-out retrieval ablation.}
+\end{figure}
+\vspace{-5pt}
+
+The retrieval model's test perplexity is lower by about 0.069, and token accuracy is higher by 0.45 percentage points. This is a small gain on generated template references. The five inspected outputs include useful quoted evidence, but also a sentiment mismatch and a garbled quote; retrieval improves the numerical template scores without establishing that explanations are reliable or helpful.
+
+\subsection*{Tuning and model selection log}
+\begin{center}
+\small
+\begin{tabular}{p{1.12in}p{2.50in}p{2.70in}}
+\toprule
+Stage & Settings or comparison & Result and decision \\
+\midrule
+Encoder & One configuration: batch 128, learning rate $3\times10^{-4}$, two layers, hidden size 128, four heads, dropout 0.1, five epochs. & Selected epoch 5 by average validation macro-F1. No alternative encoder widths or learning rates were run. \\
+Retrieval & Compared $k=1,3,5,10$ on 300 balanced held-out queries. & Used $k=5$ to keep several examples in the prompt; $k=10$ added category coverage but not a clear sentiment-agreement gain. \\
+Decoder & Compared the same decoder with retrieved context and without it. & Retrieval gave a small improvement in template perplexity and token accuracy; this is an ablation, not a decoder hyperparameter sweep. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Conclusion}
+All three modules and the retrieval ablation run on the 36,000-review subset. The strongest result is review-detail prediction. Sentiment classification is weaker, and retrieved neighbors are not consistently topical. Decoder metrics improve slightly with retrieval, but template-only supervision and a small example review limit the conclusion. The report and notebook preserve these limits for the next stage of evaluation.
+
+\section*{References}
+\small
+DS 5007 course brief, \textit{NLP Assignment 3}. Amazon Reviews data archive supplied with the assignment, \texttt{Dataset (1).zip}. All reported metrics and figures are generated by the accompanying notebook.
+
+\end{document}
